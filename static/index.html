@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omni Model Studio</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">◉</div>
+    <div>
+      <h1>Omni Model Studio</h1>
+      <p class="subtitle">Text · Image · Video — local &amp; cloud models, one place</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="ollamaStatus" class="status-pill" title="Ollama local server status">
+      <span class="dot" id="ollamaDot"></span><span id="ollamaText">Checking Ollama…</span>
+    </span>
+    <button id="libraryBtn" class="btn btn-ghost" type="button">📚 Model Library</button>
+    <button id="settingsBtn" class="btn btn-ghost" type="button">⚙️ Settings</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Generation type">
+  <button class="tab active" data-tab="text" role="tab" type="button">💬 Text</button>
+  <button class="tab" data-tab="image" role="tab" type="button">🖼️ Image</button>
+  <button class="tab" data-tab="video" role="tab" type="button">🎬 Video</button>
+</nav>
+
+<main class="layout">
+  <!-- ============ TEXT ============ -->
+  <section id="tab-text" class="panel active">
+    <div class="workbench">
+      <div class="controls">
+        <label class="field-label" for="textProvider">Provider</label>
+        <select id="textProvider" class="input">
+          <option value="ollama">Ollama — local (no key)</option>
+          <option value="openrouter">OpenRouter — cloud</option>
+          <option value="groq">Groq — cloud, fast</option>
+          <option value="together">Together — cloud</option>
+          <option value="lmstudio">LM Studio — local</option>
+          <option value="huggingface">Hugging Face — cloud</option>
+          <option value="openai-compatible">Custom OpenAI-compatible</option>
+        </select>
+
+        <label class="field-label" for="textModelSearch">Model</label>
+        <input id="textModelSearch" class="input" type="search" placeholder="Search models… e.g. dolphin" autocomplete="off">
+        <select id="textModel" class="input" size="6"></select>
+        <input id="textCustomModel" class="input" type="text" placeholder="Or type any custom model ID…">
+        <p class="hint">Tip: type a custom ID above to use any model, not just the list.</p>
+
+        <label class="field-label" for="textPrompt">Prompt</label>
+        <textarea id="textPrompt" class="input textarea" rows="5" placeholder="Ask anything… Try: Explain quantum computing in one paragraph, in plain English."></textarea>
+
+        <div class="param-grid">
+          <div>
+            <label class="field-label" for="textTemp">Temperature <span id="textTempVal">0.7</span></label>
+            <input id="textTemp" type="range" min="0" max="2" step="0.1" value="0.7">
+          </div>
+          <div>
+            <label class="field-label" for="textMaxTokens">Max tokens</label>
+            <input id="textMaxTokens" class="input" type="number" min="1" max="131072" value="1024">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="textGenerate" class="btn btn-primary" type="button">Generate →</button>
+          <button id="textClear" class="btn btn-ghost" type="button">Clear chat</button>
+        </div>
+        <p id="textStatus" class="status-line" aria-live="polite"></p>
+      </div>
+
+      <div class="output">
+        <div class="output-head">
+          <h2>Conversation</h2>
+          <span id="textMeta" class="meta"></span>
+        </div>
+        <div id="textHistory" class="chat-history">
+          <div class="empty-state">No messages yet. Pick a model on the left and ask something.<br><br>
+          <strong>Local uncensored:</strong> pull a model first — <code>ollama pull dolphin-mistral</code> — then select it here.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ IMAGE ============ -->
+  <section id="tab-image" class="panel">
+    <div class="workbench">
+      <div class="controls">
+        <label class="field-label" for="imageProvider">Provider</label>
+        <select id="imageProvider" class="input">
+          <option value="huggingface">Hugging Face — cloud</option>
+          <option value="replicate">Replicate — cloud</option>
+          <option value="a1111">Automatic1111 — local</option>
+        </select>
+
+        <label class="field-label" for="imageModelSearch">Model</label>
+        <input id="imageModelSearch" class="input" type="search" placeholder="Search models… e.g. FLUX" autocomplete="off">
+        <select id="imageModel" class="input" size="6"></select>
+        <input id="imageCustomModel" class="input" type="text" placeholder="Or type any custom model ID…">
+
+        <label class="field-label" for="imagePrompt">Prompt</label>
+        <textarea id="imagePrompt" class="input textarea" rows="4" placeholder="A neon-lit street in Tokyo at night, rain, cinematic…"></textarea>
+
+        <label class="field-label" for="imageNegative">Negative prompt (optional)</label>
+        <input id="imageNegative" class="input" type="text" placeholder="blurry, low quality, watermark">
+
+        <div class="param-grid">
+          <div>
+            <label class="field-label" for="imageWidth">Width</label>
+            <select id="imageWidth" class="input"><option>512</option><option>768</option><option selected>1024</option></select>
+          </div>
+          <div>
+            <label class="field-label" for="imageHeight">Height</label>
+            <select id="imageHeight" class="input"><option>512</option><option>768</option><option selected>1024</option></select>
+          </div>
+          <div>
+            <label class="field-label" for="imageSteps">Steps</label>
+            <input id="imageSteps" class="input" type="number" min="1" max="100" value="20">
+          </div>
+          <div>
+            <label class="field-label" for="imageGuidance">Guidance <span id="imageGuidanceVal">7.0</span></label>
+            <input id="imageGuidance" type="range" min="0" max="20" step="0.5" value="7">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="imageGenerate" class="btn btn-primary" type="button">Generate image →</button>
+          <button id="imageClear" class="btn btn-ghost" type="button">Clear gallery</button>
+        </div>
+        <p id="imageStatus" class="status-line" aria-live="polite"></p>
+      </div>
+
+      <div class="output">
+        <div class="output-head"><h2>Gallery</h2><span class="meta">Click an image to enlarge · saved in this browser</span></div>
+        <div id="imageGallery" class="gallery">
+          <div class="empty-state">No images yet. Describe something on the left and generate.<br><br>
+          <strong>Needs a key:</strong> Hugging Face and Replicate need a token in Settings. Automatic1111 runs locally with no key.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VIDEO ============ -->
+  <section id="tab-video" class="panel">
+    <div class="workbench">
+      <div class="controls">
+        <label class="field-label" for="videoProvider">Provider</label>
+        <select id="videoProvider" class="input">
+          <option value="replicate">Replicate — cloud</option>
+          <option value="huggingface">Hugging Face — cloud</option>
+        </select>
+
+        <label class="field-label" for="videoModelSearch">Model</label>
+        <input id="videoModelSearch" class="input" type="search" placeholder="Search models… e.g. Wan" autocomplete="off">
+        <select id="videoModel" class="input" size="5"></select>
+        <input id="videoCustomModel" class="input" type="text" placeholder="Or type any custom model ID…">
+
+        <label class="field-label" for="videoPrompt">Prompt</label>
+        <textarea id="videoPrompt" class="input textarea" rows="4" placeholder="A drone shot flying over a misty forest at dawn…"></textarea>
+
+        <div class="param-grid">
+          <div>
+            <label class="field-label" for="videoDuration">Duration (seconds)</label>
+            <input id="videoDuration" class="input" type="number" min="1" max="30" value="5">
+          </div>
+          <div>
+            <label class="field-label" for="videoAspect">Aspect ratio</label>
+            <select id="videoAspect" class="input"><option>16:9</option><option>9:16</option><option>1:1</option></select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="videoGenerate" class="btn btn-primary" type="button">Generate video →</button>
+          <button id="videoClear" class="btn btn-ghost" type="button">Clear gallery</button>
+        </div>
+        <p id="videoStatus" class="status-line" aria-live="polite"></p>
+        <p class="hint">Video takes minutes on most providers. The page waits for the result — keep this tab open.</p>
+      </div>
+
+      <div class="output">
+        <div class="output-head"><h2>Videos</h2><span class="meta">Saved in this browser (last few)</span></div>
+        <div id="videoGallery" class="gallery">
+          <div class="empty-state">No videos yet. Video generation needs a Replicate or Hugging Face key in Settings.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODEL LIBRARY ============ -->
+  <section id="librarySection" class="library hidden">
+    <div class="output-head">
+      <h2>📚 Model Library</h2>
+      <button id="libraryClose" class="btn btn-ghost" type="button">Close ✕</button>
+    </div>
+    <input id="librarySearch" class="input" type="search" placeholder="Search the whole library…">
+    <div class="library-filters">
+      <button class="chip active" data-filter="all" type="button">All</button>
+      <button class="chip" data-filter="text" type="button">Text</button>
+      <button class="chip" data-filter="image" type="button">Image</button>
+      <button class="chip" data-filter="video" type="button">Video</button>
+      <button class="chip" data-filter="uncensored" type="button">Uncensored</button>
+      <button class="chip" data-filter="local" type="button">Local</button>
+      <button class="chip" data-filter="cloud" type="button">Cloud</button>
+    </div>
+    <div id="libraryGrid" class="library-grid"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>Omni Model Studio — keys live only in your browser (Settings → localStorage) and are sent only to the provider you choose. Nothing is stored on the server.</span>
+</footer>
+
+<!-- Lightbox -->
+<div id="lightbox" class="lightbox hidden" role="dialog" aria-label="Image preview">
+  <button id="lightboxClose" class="btn btn-ghost" type="button">Close ✕</button>
+  <img id="lightboxImg" alt="Generated image enlarged">
+  <a id="lightboxDownload" class="btn btn-primary" download="omni-image.png">⬇ Download</a>
+</div>
+
+<!-- Settings modal -->
+<div id="settingsModal" class="modal hidden" role="dialog" aria-label="Settings">
+  <div class="modal-card">
+    <div class="output-head"><h2>⚙️ Settings — Endpoints &amp; API Keys</h2>
+      <button id="settingsClose" class="btn btn-ghost" type="button">Close ✕</button>
+    </div>
+    <p class="hint"><strong>Keys never leave your browser</strong> except in the request to the provider you choose for a generation. They are stored only in this browser's localStorage, never on the server, never logged. Leave a field blank to use the matching environment variable on the server instead.</p>
+    <div class="settings-grid">
+      <div><label class="field-label" for="setOllamaUrl">Ollama URL</label><input id="setOllamaUrl" class="input" type="text" value="http://localhost:11434"></div>
+      <div><label class="field-label" for="setLmstudioUrl">LM Studio URL</label><input id="setLmstudioUrl" class="input" type="text" value="http://localhost:1234/v1"></div>
+      <div><label class="field-label" for="setA1111Url">Automatic1111 URL</label><input id="setA1111Url" class="input" type="text" value="http://localhost:7860"></div>
+      <div><label class="field-label" for="setOpenrouterKey">OpenRouter API key</label><input id="setOpenrouterKey" class="input" type="password" placeholder="sk-or-…" autocomplete="off"></div>
+      <div><label class="field-label" for="setGroqKey">Groq API key</label><input id="setGroqKey" class="input" type="password" placeholder="gsk_…" autocomplete="off"></div>
+      <div><label class="field-label" for="setTogetherKey">Together API key</label><input id="setTogetherKey" class="input" type="password" placeholder="…" autocomplete="off"></div>
+      <div><label class="field-label" for="setHfKey">Hugging Face token</label><input id="setHfKey" class="input" type="password" placeholder="hf_…" autocomplete="off"></div>
+      <div><label class="field-label" for="setReplicateKey">Replicate token</label><input id="setReplicateKey" class="input" type="password" placeholder="r8_…" autocomplete="off"></div>
+      <div><label class="field-label" for="setCustomBase">Custom OpenAI-compatible base URL</label><input id="setCustomBase" class="input" type="text" placeholder="https://…/v1"></div>
+      <div><label class="field-label" for="setCustomKey">Custom provider API key</label><input id="setCustomKey" class="input" type="password" placeholder="…" autocomplete="off"></div>
+    </div>
+    <label class="show-keys"><input id="showKeys" type="checkbox"> Show keys</label>
+    <div class="btn-row">
+      <button id="settingsSave" class="btn btn-primary" type="button">Save settings</button>
+      <button id="settingsClear" class="btn btn-danger" type="button">Clear all keys</button>
+    </div>
+    <p id="settingsStatus" class="status-line" aria-live="polite"></p>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

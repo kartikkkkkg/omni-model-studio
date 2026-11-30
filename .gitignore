@@ -1,0 +1,29 @@
+# Secrets — never commit
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Node (not used by the app, but keep the tree clean if tools add it)
+node_modules/
+
+# Generated outputs
+*.mp4
+*.png
+*.jpg
+*.jpeg
+*.webp
+outputs/
+generated/
+
+# Local history / state files
+history.json
+*.log
+
+# macOS
+.DS_Store
